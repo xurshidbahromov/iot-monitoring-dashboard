@@ -393,6 +393,19 @@ def create_app(
     def api_status():
         return jsonify(sensor_store.get_snapshot()["status"])
 
+    @flask_app.get("/api/summary")
+    def api_summary():
+        snapshot = sensor_store.get_snapshot()
+        return jsonify(
+            {
+                "total_topics": len(snapshot["topics"]),
+                "active_topics": sum(
+                    1 for sensor in snapshot["sensors"].values() if sensor["value"] is not None
+                ),
+                "connection_status": snapshot["status"]["connection"],
+            }
+        )
+
     @flask_app.get("/health")
     def health():
         return jsonify({"status": "ok"})
